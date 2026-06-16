@@ -141,9 +141,13 @@ label.fld{display:block;font-size:12px;font-weight:600;color:var(--ink-dim);marg
   padding:11px 12px;margin-bottom:9px;transition:.15s;
 }
 .match.done{border-color:rgba(255,200,61,.25)}
+.match.locked{opacity:.74}
+.match.locked .score{opacity:.55}
+.match.locked .score input{color:var(--ink-faint);cursor:not-allowed}
 .match .side{display:flex;align-items:center;gap:9px;min-width:0}
 .match .side.away{flex-direction:row-reverse;text-align:right}
-.flag{font-size:23px;flex:none;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.flag{width:34px;height:23px;flex:none;object-fit:cover;border-radius:3px;
+  box-shadow:0 1px 3px rgba(0,0,0,.45);background:var(--surface2)}
 .team{min-width:0}
 .team .ab{font-weight:700;font-size:14px;letter-spacing:.02em}
 .team .nm{font-size:10.5px;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:13ch}
@@ -340,17 +344,17 @@ footer a{color:var(--ink-faint)}
    la misma tabla, completá este objeto (ver README.md, paso a paso).
    ===================================================================== */
 const firebaseConfig = {
-  apiKey: "AIzaSyCqtuROA6QKOMyN1T80DG7jQHY8kniAMUk",
-  authDomain: "quiniela-mundial-c2f82.firebaseapp.com",
-  projectId: "quiniela-mundial-c2f82",
-  storageBucket: "quiniela-mundial-c2f82.firebasestorage.app",
-  messagingSenderId: "168473526615",
-  appId: "1:168473526615:web:03712365325d978d013e12"
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
 };
 
 /* Clave del organizador para cargar resultados oficiales.
    Cambiala por una propia. (Es una barrera simple, no seguridad fuerte.) */
-const ADMIN_KEY = "geochemas";
+const ADMIN_KEY = "mundial2026";
 
 /* Puntos */
 const SCORING = { exact:5, outcome:2, champion:15 };
@@ -359,18 +363,18 @@ const SCORING = { exact:5, outcome:2, champion:15 };
    2) DATOS DEL TORNEO  (no hace falta tocar)
    ===================================================================== */
 const TEAMS = {
-  MEX:{n:"México",f:"🇲🇽"}, RSA:{n:"Sudáfrica",f:"🇿🇦"}, KOR:{n:"Corea del Sur",f:"🇰🇷"}, CZE:{n:"R. Checa",f:"🇨🇿"},
-  CAN:{n:"Canadá",f:"🇨🇦"}, SUI:{n:"Suiza",f:"🇨🇭"}, QAT:{n:"Qatar",f:"🇶🇦"}, BIH:{n:"Bosnia",f:"🇧🇦"},
-  BRA:{n:"Brasil",f:"🇧🇷"}, MAR:{n:"Marruecos",f:"🇲🇦"}, SCO:{n:"Escocia",f:"🏴󠁧󠁢󠁳󠁣󠁴󠁿"}, HAI:{n:"Haití",f:"🇭🇹"},
-  USA:{n:"EE. UU.",f:"🇺🇸"}, AUS:{n:"Australia",f:"🇦🇺"}, PAR:{n:"Paraguay",f:"🇵🇾"}, TUR:{n:"Turquía",f:"🇹🇷"},
-  GER:{n:"Alemania",f:"🇩🇪"}, ECU:{n:"Ecuador",f:"🇪🇨"}, CIV:{n:"C. de Marfil",f:"🇨🇮"}, CUW:{n:"Curazao",f:"🇨🇼"},
-  NED:{n:"P. Bajos",f:"🇳🇱"}, JPN:{n:"Japón",f:"🇯🇵"}, TUN:{n:"Túnez",f:"🇹🇳"}, SWE:{n:"Suecia",f:"🇸🇪"},
-  BEL:{n:"Bélgica",f:"🇧🇪"}, IRN:{n:"Irán",f:"🇮🇷"}, EGY:{n:"Egipto",f:"🇪🇬"}, NZL:{n:"N. Zelanda",f:"🇳🇿"},
-  ESP:{n:"España",f:"🇪🇸"}, URU:{n:"Uruguay",f:"🇺🇾"}, KSA:{n:"Arabia Saudí",f:"🇸🇦"}, CPV:{n:"Cabo Verde",f:"🇨🇻"},
-  FRA:{n:"Francia",f:"🇫🇷"}, SEN:{n:"Senegal",f:"🇸🇳"}, NOR:{n:"Noruega",f:"🇳🇴"}, IRQ:{n:"Irak",f:"🇮🇶"},
-  ARG:{n:"Argentina",f:"🇦🇷"}, AUT:{n:"Austria",f:"🇦🇹"}, ALG:{n:"Argelia",f:"🇩🇿"}, JOR:{n:"Jordania",f:"🇯🇴"},
-  POR:{n:"Portugal",f:"🇵🇹"}, COL:{n:"Colombia",f:"🇨🇴"}, UZB:{n:"Uzbekistán",f:"🇺🇿"}, COD:{n:"RD Congo",f:"🇨🇩"},
-  ENG:{n:"Inglaterra",f:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"}, CRO:{n:"Croacia",f:"🇭🇷"}, PAN:{n:"Panamá",f:"🇵🇦"}, GHA:{n:"Ghana",f:"🇬🇭"}
+  MEX:{n:"México",i:"mx"}, RSA:{n:"Sudáfrica",i:"za"}, KOR:{n:"Corea del Sur",i:"kr"}, CZE:{n:"R. Checa",i:"cz"},
+  CAN:{n:"Canadá",i:"ca"}, SUI:{n:"Suiza",i:"ch"}, QAT:{n:"Qatar",i:"qa"}, BIH:{n:"Bosnia",i:"ba"},
+  BRA:{n:"Brasil",i:"br"}, MAR:{n:"Marruecos",i:"ma"}, SCO:{n:"Escocia",i:"gb-sct"}, HAI:{n:"Haití",i:"ht"},
+  USA:{n:"EE. UU.",i:"us"}, AUS:{n:"Australia",i:"au"}, PAR:{n:"Paraguay",i:"py"}, TUR:{n:"Turquía",i:"tr"},
+  GER:{n:"Alemania",i:"de"}, ECU:{n:"Ecuador",i:"ec"}, CIV:{n:"C. de Marfil",i:"ci"}, CUW:{n:"Curazao",i:"cw"},
+  NED:{n:"P. Bajos",i:"nl"}, JPN:{n:"Japón",i:"jp"}, TUN:{n:"Túnez",i:"tn"}, SWE:{n:"Suecia",i:"se"},
+  BEL:{n:"Bélgica",i:"be"}, IRN:{n:"Irán",i:"ir"}, EGY:{n:"Egipto",i:"eg"}, NZL:{n:"N. Zelanda",i:"nz"},
+  ESP:{n:"España",i:"es"}, URU:{n:"Uruguay",i:"uy"}, KSA:{n:"Arabia Saudí",i:"sa"}, CPV:{n:"Cabo Verde",i:"cv"},
+  FRA:{n:"Francia",i:"fr"}, SEN:{n:"Senegal",i:"sn"}, NOR:{n:"Noruega",i:"no"}, IRQ:{n:"Irak",i:"iq"},
+  ARG:{n:"Argentina",i:"ar"}, AUT:{n:"Austria",i:"at"}, ALG:{n:"Argelia",i:"dz"}, JOR:{n:"Jordania",i:"jo"},
+  POR:{n:"Portugal",i:"pt"}, COL:{n:"Colombia",i:"co"}, UZB:{n:"Uzbekistán",i:"uz"}, COD:{n:"RD Congo",i:"cd"},
+  ENG:{n:"Inglaterra",i:"gb-eng"}, CRO:{n:"Croacia",i:"hr"}, PAN:{n:"Panamá",i:"pa"}, GHA:{n:"Ghana",i:"gh"}
 };
 const GROUPS = {
   A:["MEX","KOR","RSA","CZE"], B:["CAN","SUI","QAT","BIH"], C:["BRA","MAR","SCO","HAI"],
@@ -499,12 +503,12 @@ function pointsFor(player){
 function teamHTML(ab, side){
   const t=TEAMS[ab];
   return `<div class="side ${side}">
-    <span class="flag">${t.f}</span>
+    <img class="flag" src="https://flagcdn.com/h40/${t.i}.png" srcset="https://flagcdn.com/h80/${t.i}.png 2x" alt="" loading="lazy" width="34" height="23" onerror="this.style.visibility='hidden'">
     <span class="team"><span class="ab">${ab}</span><span class="nm">${t.n}</span></span>
   </div>`;
 }
 function fillChampSelects(){
-  const opts = Object.entries(GROUPS).flatMap(([g,arr])=>arr).map(ab=>`<option value="${ab}">${TEAMS[ab].f} ${TEAMS[ab].n}</option>`).join("");
+  const opts = Object.entries(GROUPS).flatMap(([g,arr])=>arr).map(ab=>`<option value="${ab}">${TEAMS[ab].n}</option>`).join("");
   $("#champSel").insertAdjacentHTML("beforeend",opts);
   $("#adminChamp").insertAdjacentHTML("beforeend",opts);
 }
@@ -519,23 +523,26 @@ function renderMatches(){
     }
     const pred=state.self.marc?.[m.id]||"", real=R[m.id];
     const [ph,pa]=valid(pred)?pred.split("-"):["",""];
+    const locked=valid(real);
     let resHTML="";
-    if(valid(real)){
+    if(locked){
       let tag="";
       if(valid(pred)){
         if(pred===real) tag=`<span class="tag g5">+${SCORING.exact} exacto</span>`;
         else if(outcome(pred)===outcome(real)) tag=`<span class="tag g2">+${SCORING.outcome} resultado</span>`;
         else tag=`<span class="tag g0">0 pts</span>`;
+      } else {
+        tag=`<span class="tag g0">sin pronóstico</span>`;
       }
-      resHTML=`<div class="result"><span>Final real</span><span class="real">${real.replace("-"," – ")}</span>${tag}</div>`;
+      resHTML=`<div class="result"><span>🔒 Cerrado · Final ${real.replace("-"," – ")}</span>${tag}</div>`;
     }
     box.insertAdjacentHTML("beforeend",`
-      <div class="match ${valid(real)?'done':''}" data-day="${m.d}">
+      <div class="match ${locked?'done locked':''}" data-day="${m.d}">
         ${teamHTML(m.h,"home")}
         <div class="score">
-          <input inputmode="numeric" maxlength="2" data-mid="${m.id}" data-pos="h" value="${ph}" aria-label="Goles ${TEAMS[m.h].n}">
+          <input inputmode="numeric" maxlength="2" data-mid="${m.id}" data-pos="h" value="${ph}" ${locked?'disabled':''} aria-label="Goles ${TEAMS[m.h].n}">
           <span class="x">:</span>
-          <input inputmode="numeric" maxlength="2" data-mid="${m.id}" data-pos="a" value="${pa}" aria-label="Goles ${TEAMS[m.a].n}">
+          <input inputmode="numeric" maxlength="2" data-mid="${m.id}" data-pos="a" value="${pa}" ${locked?'disabled':''} aria-label="Goles ${TEAMS[m.a].n}">
         </div>
         ${teamHTML(m.a,"away")}
         ${resHTML}
@@ -556,24 +563,26 @@ function insertDayDividers(box){
 }
 
 function readInputsToSelf(){
+  const R=state.results.marc||{};
   const marc={...(state.self.marc||{})};
-  document.querySelectorAll('#matches .score input').forEach(inp=>{
-    const id=inp.dataset.mid, pos=inp.dataset.pos;
-    marc[id]=marc[id]||"";
-    const [h,a]=valid(marc[id])?marc[id].split("-"):["",""];
-    const v=inp.value.replace(/\D/g,"");
-    const nh=pos==="h"?v:(h||""), na=pos==="a"?v:(a||"");
-    marc[id]=(nh!==""&&na!=="")?`${nh}-${na}`:(nh||na?`${nh||"_"}-${na||"_"}`:"");
-  });
-  // limpiar parciales
-  for(const k in marc){ if(!valid(marc[k])) delete marc[k]; }
+  for(const m of MATCHES){
+    if(valid(R[m.id])) continue; // partido cerrado: no se edita
+    const hi=document.querySelector(`#matches input[data-mid="${m.id}"][data-pos="h"]`);
+    const ai=document.querySelector(`#matches input[data-mid="${m.id}"][data-pos="a"]`);
+    if(!hi||!ai) continue;
+    const h=hi.value.replace(/\D/g,""), a=ai.value.replace(/\D/g,"");
+    if(h!==""&&a!=="") marc[m.id]=`${h}-${a}`;
+    else delete marc[m.id];
+  }
   state.self.marc=marc;
 }
-function countComplete(){ return MATCHES.filter(m=>valid(state.self.marc?.[m.id])).length; }
+function countComplete(){ const R=state.results.marc||{}; return MATCHES.filter(m=>!valid(R[m.id]) && valid(state.self.marc?.[m.id])).length; }
 function updateProgress(){
+  const R=state.results.marc||{};
+  const open=MATCHES.filter(m=>!valid(R[m.id])).length;
   const c=countComplete();
-  $("#progTxt").textContent=`${c} / ${MATCHES.length}`;
-  $("#progFill").style.width=`${(c/MATCHES.length)*100}%`;
+  $("#progTxt").textContent=`${c} / ${open}`;
+  $("#progFill").style.width = open? `${(c/open)*100}%` : '100%';
 }
 
 /* ---- posiciones ---- */
